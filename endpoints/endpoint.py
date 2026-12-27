@@ -46,3 +46,11 @@ class Endpoint:
     @allure.step('Check that info matches sent info')
     def check_response_info_is_correct(self, info):
         assert self.json['info'] == info
+
+    @allure.step('Check that response is a list')
+    def check_response_is_list(self):
+        assert isinstance(self.json, list), f'Expected list, got {type(self.json).__name__}'
+
+    @allure.step('Check that response list is not empty')
+    def check_response_list_is_not_empty(self):
+        assert len(self.json) > 0, 'Response list should not be empty'
