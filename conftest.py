@@ -8,6 +8,7 @@ from endpoints.get_one_meme import GetOneMeme
 from endpoints.create_meme import CreateMeme
 from endpoints.update_meme import UpdateMeme
 from endpoints.delete_meme import DeleteMeme
+from data import DEFAULT_MEME_PAYLOAD
 
 TOKEN_FILE = '.token'
 
@@ -74,19 +75,14 @@ def delete_meme_endpoint(auth_token):
 
 
 @pytest.fixture()
-def meme_id(create_meme_endpoint, delete_meme_endpoint):
-    payload = {
-        'text': 'Generic meme for test',
-        'url': 'https://example.com/meme.jpg',
-        'tags': ['test'],
-        'info': {'author': 'Veronika'}
-    }
+def meme_id(create_meme_endpoint, delete_meme_endpoint, get_one_meme_endpoint):
 
-    create_meme_endpoint.create_meme(payload)
+    create_meme_endpoint.create_meme(DEFAULT_MEME_PAYLOAD)
 
     create_meme_endpoint.check_that_status_is_200()
     created_id = create_meme_endpoint.meme_id
 
     yield created_id
-
-    delete_meme_endpoint.delete_meme(created_id)
+    get_one_meme_endpoint.get_one_meme(created_id)
+    if get_one_meme_endpoint.response.status_code == 200:
+        delete_meme_endpoint.delete_meme(created_id)

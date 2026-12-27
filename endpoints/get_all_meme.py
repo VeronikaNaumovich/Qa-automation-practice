@@ -13,3 +13,4 @@ class GetAllMemes(Endpoint):
         except ValueError:
             self.json = None
         return self.response
+
